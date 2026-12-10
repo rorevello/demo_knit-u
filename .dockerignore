@@ -1,0 +1,10 @@
+.venv
+data
+models
+cache
+runs
+logs
+tests
+api
+.env
+**/__pycache__

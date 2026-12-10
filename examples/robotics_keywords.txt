@@ -1,0 +1,14 @@
+robot
+component
+requirement
+task
+environment
+inspection
+legged robot
+wheeled robot
+flying robot
+wheels
+battery depletion risk
+patrol success probability
+maintenance, repair and install
+outdoors

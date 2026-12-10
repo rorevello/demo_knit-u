@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KNIT Universal · demo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%234f46e5'/%3E%3Cpath d='M8 12c5 0 11 8 16 8M8 20c5 0 11-8 16-8' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="vendor/cytoscape.min.js" defer></script>
+  <script src="vendor/dagre.min.js" defer></script>
+  <script src="vendor/cytoscape-dagre.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" id="brand" title="Start again">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="currentColor"/><path d="M8 12c5 0 11 8 16 8M8 20c5 0 11-8 16-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+    <span><b>KNIT Universal</b><small>Ontology construction by reusing classes</small></span>
+  </a>
+  <div class="topbar-right">
+    <span class="status-pill" id="index-status" title="Semantic index (storage component)"><i></i><span>Connecting…</span></span>
+    <button class="btn ghost" id="open-search" title="Search the semantic index ( / )">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search index</span>
+    </button>
+    <button class="btn ghost" id="open-history" title="Previous runs">
+      <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>History</span>
+    </button>
+    <button class="btn ghost icon" id="toggle-big" title="Presentation mode (larger text)" aria-pressed="false">A<sup>+</sup></button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- ============================================================ build panel -->
+  <aside class="builder" id="builder">
+    <section class="step">
+      <h2><span class="num">1</span>Start from an example</h2>
+      <div class="scenarios" id="scenarios"></div>
+      <p class="scenario-note" id="scenario-note" hidden></p>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">2</span>Keywords <span class="count" id="kw-count">0</span>
+        <span class="h-actions">
+          <button class="link" id="kw-mode" type="button">Edit as text</button>
+          <button class="link" id="kw-clear" type="button">Clear</button>
+        </span>
+      </h2>
+      <div class="tokens" id="tokens" tabindex="-1">
+        <input id="token-input" type="text" autocomplete="off" spellcheck="false"
+               placeholder="Type a keyword and press Enter (or paste a list)">
+      </div>
+      <textarea id="kw-text" rows="8" hidden spellcheck="false" placeholder="One keyword per line"></textarea>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">3</span>Repositories</h2>
+      <div class="sources" id="sources"></div>
+      <div class="bp-key" id="bp-key" hidden>
+        <label for="bp-key-input">BioPortal API key</label>
+        <div class="input-with-btn">
+          <input id="bp-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your BioPortal API key">
+          <button type="button" class="btn ghost icon" id="bp-key-show" title="Show / hide">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <p class="hint" id="bp-key-hint">Needed to download BioPortal ontologies (free at
+          <a href="https://bioportal.bioontology.org/account" target="_blank" rel="noopener">bioportal.bioontology.org/account</a>).
+          Used only for your run, never stored.</p>
+      </div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">4</span>Ranking criterion</h2>
+      <div class="strategies" id="strategies" role="radiogroup" aria-label="Ranking criterion"></div>
+    </section>
+
+    <details class="advanced">
+      <summary>Advanced options</summary>
+      <label class="field">Candidate labels per keyword (top-k): <b id="k-value">10</b>
+        <input type="range" id="k" min="1" max="50" value="10">
+      </label>
+      <label class="field">Exclude ontologies (one id or URL per line) — e.g. hold out a target ontology
+        <textarea id="excluded" rows="2" spellcheck="false"></textarea>
+      </label>
+    </details>
+
+    <div class="build-bar">
+      <button class="btn primary big" id="build" type="button">
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Build ontology
+      </button>
+      <span class="kbd-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+    </div>
+  </aside>
+
+  <!-- ============================================================ main -->
+  <main class="main" id="main">
+    <section class="welcome" id="welcome">
+      <h1>From keywords to a reusable ontology</h1>
+      <p class="lead">KNIT Universal finds the classes that best match your terms in <b id="w-labels">millions of</b> class labels
+        from BioPortal, OBO Foundry and W3ID, picks the ontologies to reuse with a criterion you choose, and merges the
+        classes with their ancestors into one OWL ontology, keeping the original IRIs.</p>
+      <ol class="how">
+        <li><span class="ic">1</span><b>Retrieve</b><p>Each keyword is embedded with a sentence transformer and matched against the indexed class labels.</p></li>
+        <li><span class="ic">2</span><b>Rank</b><p>Candidate ontologies are ordered by FOO, TNC, SCD or SCO, which are four interpretable criteria.</p></li>
+        <li><span class="ic">3</span><b>Extract</b><p>Each keyword goes to the first ontology that covers it; the class is extracted with its ancestors and axioms.</p></li>
+        <li><span class="ic">4</span><b>Merge</b><p>Fragments are merged, cleaned and exported as OWL, Turtle, CSV, HTML or a JSON report.</p></li>
+      </ol>
+      <p class="cta">← Pick an example or type your own keywords, then press <b>Build ontology</b>.</p>
+    </section>
+
+    <section class="run" id="run" hidden>
+      <div class="run-head">
+        <div>
+          <h1 id="run-title">Building…</h1>
+          <p class="muted" id="run-sub"></p>
+        </div>
+        <div class="run-actions">
+          <button class="btn ghost" id="copy-link" title="Copy a link to this result">
+            <svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Copy link
+          </button>
+        </div>
+      </div>
+
+      <ol class="stepper" id="stepper">
+        <li data-stage="retrieve"><span class="dot"></span><b>Retrieve</b><small>semantic search</small><em></em></li>
+        <li data-stage="rank"><span class="dot"></span><b>Rank</b><small>order ontologies</small><em></em></li>
+        <li data-stage="extract"><span class="dot"></span><b>Extract</b><small>download &amp; extract</small><em></em></li>
+        <li data-stage="merge"><span class="dot"></span><b>Merge</b><small>clean &amp; export</small><em></em></li>
+      </ol>
+      <div class="progress" id="progress"><div class="bar" id="progress-bar"></div><span id="progress-msg">Waiting…</span></div>
+
+      <div class="error-card" id="run-error" hidden></div>
+
+      <div id="results" hidden>
+        <div class="kpis" id="kpis"></div>
+        <div class="warnings" id="warnings" hidden></div>
+
+        <nav class="tabs" id="tabs" role="tablist">
+          <button role="tab" data-tab="graph" aria-selected="true">Graph</button>
+          <button role="tab" data-tab="keywords">Keywords <span class="badge" id="tb-keywords"></span></button>
+          <button role="tab" data-tab="ontologies">Ontologies <span class="badge" id="tb-ontologies"></span></button>
+          <button role="tab" data-tab="strategies">Compare criteria</button>
+          <button role="tab" data-tab="triples">Triples <span class="badge" id="tb-triples"></span></button>
+          <button role="tab" data-tab="export">Export</button>
+        </nav>
+
+        <!-- graph -->
+        <section class="tab-panel" data-panel="graph">
+          <div class="graph-card" id="graph-card">
+            <div class="graph-toolbar">
+              <div class="seg" id="layout-seg">
+                <button data-layout="dagre" class="on" title="Class hierarchy, root at the top">Hierarchy</button>
+                <button data-layout="cose" title="Force-directed layout">Network</button>
+              </div>
+              <select id="kw-focus" title="Focus on the class matched to a keyword"><option value="">Focus on a keyword…</option></select>
+              <input id="node-search" type="search" list="node-list" placeholder="Find a class…" autocomplete="off">
+              <datalist id="node-list"></datalist>
+              <label class="check"><input type="checkbox" id="show-relations"> Other relations</label>
+              <span class="spacer"></span>
+              <button class="btn ghost icon" id="g-fit" title="Fit to screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+              <button class="btn ghost icon" id="g-png" title="Save as PNG"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></button>
+              <button class="btn ghost icon" id="g-full" title="Full screen"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
+            </div>
+            <div class="legend" id="legend"></div>
+            <div class="graph-body">
+              <div id="cy"></div>
+              <aside class="node-panel" id="node-panel" hidden></aside>
+            </div>
+            <p class="graph-help">★ class matched to a keyword · colour = IRI namespace · arrows point to the parent class (root on the left) ·
+              click a class for details, hover to see its lineage</p>
+          </div>
+        </section>
+
+        <!-- keywords -->
+        <section class="tab-panel" data-panel="keywords" hidden>
+          <p class="panel-intro">For each keyword: the class that was reused, how similar its label is, the ontology it comes from
+            (and that ontology's position in the ranking), and the alternatives found in other ontologies.</p>
+          <div class="table-wrap"><table class="data" id="kw-table"></table></div>
+        </section>
+
+        <!-- ontologies -->
+        <section class="tab-panel" data-panel="ontologies" hidden>
+          <div class="panel-tools">
+            <p class="panel-intro">Every candidate ontology with the four ranking signals. The highlighted column is the
+              criterion used; ↓ means lower is better. Click a header to sort.</p>
+            <div class="tools">
+              <input type="search" id="onto-filter" placeholder="Filter ontologies…">
+              <div class="seg" id="onto-seg">
+                <button data-show="all" class="on">All</button><button data-show="used">Used</button><button data-show="failed">Failed</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap"><table class="data" id="onto-table"></table></div>
+          <button class="btn ghost more" id="onto-more" hidden>Show all</button>
+        </section>
+
+        <!-- strategies -->
+        <section class="tab-panel" data-panel="strategies" hidden>
+          <p class="panel-intro">The same retrieved candidates ranked by each criterion. This is computed from the index, with no download needed.
+            <span id="agreement"></span></p>
+          <div class="strategy-cards" id="strategy-cards"></div>
+          <h3 class="sub">Which ontology would each criterion use for each keyword?</h3>
+          <div class="table-wrap"><table class="data matrix" id="strategy-matrix"></table></div>
+        </section>
+
+        <!-- triples -->
+        <section class="tab-panel" data-panel="triples" hidden>
+          <div class="panel-tools">
+            <p class="panel-intro" id="triples-count"></p>
+            <div class="tools"><input type="search" id="triples-filter" placeholder="Filter triples (label, IRI, prefix…)"></div>
+          </div>
+          <div class="table-wrap"><table class="data triples" id="triples-table"></table></div>
+          <div class="pager" id="triples-pager"></div>
+        </section>
+
+        <!-- export -->
+        <section class="tab-panel" data-panel="export" hidden>
+          <div class="downloads" id="downloads"></div>
+          <div class="preview">
+            <div class="preview-head"><b>Turtle preview</b><button class="btn ghost" id="copy-ttl">Copy</button></div>
+            <pre id="ttl-preview">…</pre>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============================================================ drawers -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="search-drawer" hidden aria-label="Search the semantic index">
+  <div class="drawer-head">
+    <h2>Search the semantic index</h2>
+    <button class="btn ghost icon close" data-close title="Close (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <p class="muted small">Type any term: the closest class labels across the indexed ontologies, by meaning, not by spelling.</p>
+  <input type="search" id="search-q" placeholder="e.g. heart attack, robot battery, gestational diabetes" autocomplete="off">
+  <div class="chips" id="search-sources"></div>
+  <p class="muted small" id="search-meta"></p>
+  <ol class="search-results" id="search-results"></ol>
+</aside>
+
+<aside class="drawer" id="history-drawer" hidden aria-label="Previous runs">
+  <div class="drawer-head">
+    <h2>Previous runs</h2>
+    <button class="btn ghost icon close" data-close title="Close (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <p class="muted small">The server keeps the latest runs of this demo session.</p>
+  <ol class="history" id="history-list"></ol>
+</aside>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

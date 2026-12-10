@@ -1,0 +1,9 @@
+# KNIT Universal demo web server (Demostracion2)
+fastapi>=0.110
+uvicorn[standard]>=0.27
+rdflib>=7.0
+pyoxigraph>=0.4
+oxrdflib>=0.4
+pandas>=2.0
+requests>=2.31
+pyvis>=0.3.2          # standalone HTML graph in the downloads

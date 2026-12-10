@@ -1,0 +1,4 @@
+Third-party libraries bundled for offline use (all MIT licensed):
+- cytoscape 3.35.1  https://js.cytoscape.org
+- dagre 0.8.5       https://github.com/dagrejs/dagre
+- cytoscape-dagre 2.5.0  https://github.com/cytoscape/cytoscape.js-dagre

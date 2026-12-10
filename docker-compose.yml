@@ -1,0 +1,26 @@
+# docker compose up --build   ->  demo on http://localhost:8505
+services:
+  ontovector:
+    build: ./api
+    environment:
+      ONTOVECTOR_DATA_DIR: /data
+      ONTOVECTOR_CACHE_DIR: /cache/metrics
+    volumes:
+      - ./data:/data:ro
+      - ./cache:/cache
+    restart: unless-stopped        # internal only: not published
+
+  web:
+    build: .
+    env_file: .env
+    environment:
+      KNIT_API_URL: http://ontovector:8000
+    volumes:
+      - ./cache:/cache
+      - ./runs:/runs
+    ports:
+      - "8505:8505"
+    depends_on:
+      ontovector:
+        condition: service_healthy
+    restart: unless-stopped
