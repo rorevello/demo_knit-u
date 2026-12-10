@@ -178,37 +178,6 @@ docs/      screenshots
 - [knit_universal](https://github.com/rorevello/knit_universal): the pipeline (`knit_core.py`) as a library and command-line tool, with a Gradio interface.
 - [OntoVector-Search-API](https://github.com/rorevello/OntoVector-Search-API): the vectorisation scripts and the semantic search API.
 
-## Citation
-
-KNIT Universal extends KNIT, which reused classes from BioPortal only:
-
-```bibtex
-@article{rodriguez2023knit,
-  title   = {{KNIT}: Ontology reusability through knowledge graph exploration},
-  author  = {Rodr{\'\i}guez-Revello, Jorge and Barba-Gonz{\'a}lez, Crist{\'o}bal and Rybinski, Maciej and Navas-Delgado, Ismael},
-  journal = {Expert Systems with Applications},
-  volume  = {228},
-  pages   = {120239},
-  year    = {2023},
-  doi     = {10.1016/j.eswa.2023.120239}
-}
-```
-
-The demo itself is presented as *KNIT Universal: Interactive Ontology Construction by Reusing Classes across BioPortal, OBO Foundry and W3ID* (J. Rodríguez-Revello, C. Barba-González, M. Rybinski, I. Navas-Delgado), SWAT4HCLS 2027.
-
-## Notes
-
-- Retrieved classes are label-based candidates, not validated equivalences: review the draft before using it.
-- Reused classes keep the licence of their source ontology.
-
-## Acknowledgements
-
-This work was developed at the University of Málaga. It has been partially funded by:
-
-- grant PREP2024-003190 (MICIU/AEI/10.13039/501100011033 and ESF+);
-- project PID2024-155363OB-C41, KOSMOS (MICIU/AEI/10.13039/501100011033 and ERDF, EU);
-- grant DGP_PIDI_2024_01174 (Junta de Andalucía and ERDF, Programa FEDER Andalucía 2021–2027);
-- the EMERGIA grant DGP_EMEC_2023_00364 (Junta de Andalucía).
 
 ## License
 
