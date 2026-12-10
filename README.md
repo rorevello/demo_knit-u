@@ -2,7 +2,7 @@
 
 **Turn a list of keywords into a draft OWL ontology made of classes that already exist**, reused with their original IRIs from BioPortal, OBO Foundry and W3ID-registered ontologies.
 
-**[Live demo](https://khaos.uma.es/knit-u/)** · [OntoVector API docs](https://khaos.uma.es/knit-u/api/docs) · [How it works](#how-it-works) · [Run it yourself](#run-it-yourself) · [Citation](#citation)
+**[Live demo](https://khaos.uma.es/knit-u/)**  · [How it works](#how-it-works) · [Run it yourself](#run-it-yourself) 
 
 ![KNIT Universal: four rare-disease keywords resolved against OBO Foundry](docs/knit-universal-network.png)
 
